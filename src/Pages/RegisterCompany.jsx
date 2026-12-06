@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, Input, Select, message } from "antd";
-
+import API_URL from "../../backend/config/api";
 const RegisterCompany = () => {
   const navigate = useNavigate();
   const [messageApi, contextHolder] = message.useMessage();
@@ -75,7 +75,7 @@ const RegisterCompany = () => {
       setLoading(true);
 
       const response = await fetch(
-        "http://127.0.0.1:5000/api/companies/register",
+       `${API_URL}/api/companies/register`,
         {
           method: "POST",
           headers: {

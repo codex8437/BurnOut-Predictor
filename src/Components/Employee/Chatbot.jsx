@@ -1,5 +1,5 @@
 import { useState } from "react";
-
+import API_URL from "../../../backend/config/api";
 const Chatbot = () => {
   const [messages, setMessages] = useState([
     {
@@ -27,7 +27,7 @@ const Chatbot = () => {
       const token = sessionStorage.getItem("token");
 
       const response = await fetch(
-        "http://127.0.0.1:5000/api/employee-ai/chat",
+       `${API_URL}/api/employee-ai/chat`,
         {
           method: "POST",
           headers: {

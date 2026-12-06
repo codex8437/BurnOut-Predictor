@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import API_URL from "../../backend/config/api";
 
 function Login() {
   const [role, setRole] = useState("employee");
@@ -25,8 +26,8 @@ function Login() {
 
       const loginURL =
         role === "employee"
-          ? "http://127.0.0.1:5000/api/employees/login"
-          : "http://127.0.0.1:5000/api/hr/login";
+          ? `${API_URL}/api/employees/login`
+          : `${API_URL}/api/hr/login`;
 
       const response = await fetch(loginURL, {
         method: "POST",
@@ -47,14 +48,15 @@ function Login() {
         return;
       }
 
-sessionStorage.setItem("token", data.token);
+      sessionStorage.setItem("token", data.token);
+
       if (role === "employee") {
         sessionStorage.setItem(
           "currentEmployee",
           JSON.stringify(data.employee)
         );
         console.log("Saved token:", sessionStorage.getItem("token"));
-console.log("Saved HR:", sessionStorage.getItem("currentHR"));
+        console.log("Saved HR:", sessionStorage.getItem("currentHR"));
 
         navigate("/employee");
       } else {
@@ -62,8 +64,6 @@ console.log("Saved HR:", sessionStorage.getItem("currentHR"));
 
         navigate("/hr");
       }
-
-      
     } catch (error) {
       console.error("Login error:", error);
       setError("Unable to login. Please try again.");
@@ -75,7 +75,6 @@ console.log("Saved HR:", sessionStorage.getItem("currentHR"));
   return (
     <div className="min-h-screen bg-[#F8F7F4] flex items-center justify-center px-4">
       <div className="w-full max-w-md rounded-2xl border border-[#E8E1DC] bg-white p-10 shadow-[0_20px_60px_rgba(80,50,30,0.08)]">
-
         <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-[#B85C38]">
           <span className="text-lg font-bold text-white">BP</span>
         </div>
@@ -89,17 +88,30 @@ console.log("Saved HR:", sessionStorage.getItem("currentHR"));
         </p>
 
         <form onSubmit={handleLogin} className="mt-8">
-
           <label className="mb-2 block text-sm font-medium text-[#49433F]">
             Login as
           </label>
 
           <div className="mb-6 flex gap-3">
-            <button type="button" onClick={() => { setRole("employee"); setError(""); }} className={`flex-1 rounded-lg border py-3 text-sm font-medium transition ${role === "employee" ? "border-[#B85C38] bg-[#B85C38] text-white" : "border-[#DED6D0] bg-white text-[#77716C] hover:bg-[#F8F7F4]"}`}>
+            <button
+              type="button"
+              onClick={() => {
+                setRole("employee");
+                setError("");
+              }}
+              className={`flex-1 rounded-lg border py-3 text-sm font-medium transition ${role === "employee" ? "border-[#B85C38] bg-[#B85C38] text-white" : "border-[#DED6D0] bg-white text-[#77716C] hover:bg-[#F8F7F4]"}`}
+            >
               Employee
             </button>
 
-            <button type="button" onClick={() => { setRole("hr"); setError(""); }} className={`flex-1 rounded-lg border py-3 text-sm font-medium transition ${role === "hr" ? "border-[#B85C38] bg-[#B85C38] text-white" : "border-[#DED6D0] bg-white text-[#77716C] hover:bg-[#F8F7F4]"}`}>
+            <button
+              type="button"
+              onClick={() => {
+                setRole("hr");
+                setError("");
+              }}
+              className={`flex-1 rounded-lg border py-3 text-sm font-medium transition ${role === "hr" ? "border-[#B85C38] bg-[#B85C38] text-white" : "border-[#DED6D0] bg-white text-[#77716C] hover:bg-[#F8F7F4]"}`}
+            >
               HR
             </button>
           </div>
@@ -143,13 +155,10 @@ console.log("Saved HR:", sessionStorage.getItem("currentHR"));
               ? "Logging in..."
               : `Login as ${role === "employee" ? "Employee" : "HR"}`}
           </button>
-
         </form>
 
         <div className="mt-6 border-t border-[#E8E1DC] pt-5 text-center">
-          <p className="text-sm text-[#77716C]">
-            New company?
-          </p>
+          <p className="text-sm text-[#77716C]">New company?</p>
 
           <button
             type="button"

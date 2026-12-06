@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import API_URL from "../../backend/config/api";
 import { useNavigate } from "react-router-dom";
 import {
   AlertOutlined,
@@ -19,14 +20,14 @@ const Alerts = () => {
         const token = sessionStorage.getItem("token");
 
         const [employeeResponse, checkInResponse] = await Promise.all([
-          fetch("http://127.0.0.1:5000/api/employees", {
-            headers: {
+fetch(`${API_URL}/api/employees`, {
+              headers: {
               Authorization: `Bearer ${token}`,
             },
           }),
 
-          fetch("http://127.0.0.1:5000/api/checkins", {
-            headers: {
+fetch(`${API_URL}/api/checkins`, {
+              headers: {
               Authorization: `Bearer ${token}`,
             },
           }),

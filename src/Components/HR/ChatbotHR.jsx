@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-
+import API_URL from "../../../backend/config/api";
 export default function AIInsight() {
   const [messages, setMessages] = useState([
     {
@@ -46,7 +46,7 @@ export default function AIInsight() {
     try {
       if (text === "Show all employees' latest check-ins.") {
         const response = await fetch(
-          "http://127.0.0.1:5000/api/hr/ai/latest-checkins",
+          `${API_URL}/api/hr/ai/latest-checkins`,
           {
             headers: {
               Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -70,7 +70,7 @@ export default function AIInsight() {
         ]);
       } else if (text === "Show high-risk employees.") {
         const response = await fetch(
-          "http://127.0.0.1:5000/api/hr/ai/high-risk-employees",
+`${API_URL}/api/hr/ai/high-risk-employees`,
           {
             headers: {
               Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -102,8 +102,7 @@ export default function AIInsight() {
         }
 
         const response = await fetch(
-          "http://127.0.0.1:5000/api/hr/ai/analyze-employee",
-          {
+`${API_URL}/api/hr/ai/analyze-employee`,          {
             method: "POST",
             headers: {
               "Content-Type": "application/json",

@@ -5,6 +5,8 @@ import Chatbot from "../Components/Employee/Chatbot";
 import DailyForm from "../Components/Employee/DailyForm";
 import Footer from "../Components/Employee/Footer";
 import LineChart from "../Components/Employee/LineChart";
+import API_URL from "../../backend/config/api";
+
 const calculateStreak = (employeeCheckIns) => {
   const dates = employeeCheckIns.map((item) => {
     const date = new Date(item.date);
@@ -48,16 +50,15 @@ const calculateStreak = (employeeCheckIns) => {
   return streak;
 };
 
-
 const Employee = () => {
-
   const navigate = useNavigate();
 
-const handleLogout = () => {
-  sessionStorage.removeItem("token");
-  sessionStorage.removeItem("currentEmployee");
-  navigate("/");
-};
+  const handleLogout = () => {
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("currentEmployee");
+    navigate("/");
+  };
+
   const currentEmployee = JSON.parse(
     sessionStorage.getItem("currentEmployee") || "null"
   );
@@ -75,77 +76,78 @@ const handleLogout = () => {
     ).reverse();
   });
 
-const [dashboardData, setDashboardData] = useState({
-  submitted: false,
-  workHours: 8,
-  streak: 0,
-  wellbeing: "Good",
-  score: null,
-  riskLevel: null,
-  topFactors: [],
-  individualRisks: {},
-});
+  const [dashboardData, setDashboardData] = useState({
+    submitted: false,
+    workHours: 8,
+    streak: 0,
+    wellbeing: "Good",
+    score: null,
+    riskLevel: null,
+    topFactors: [],
+    individualRisks: {},
+  });
 
-useEffect(() => {
-  const fetchEmployeeCheckIns = async () => {
-    try {
-     const token = sessionStorage.getItem("token");
+  useEffect(() => {
+    const fetchEmployeeCheckIns = async () => {
+      try {
+        const token = sessionStorage.getItem("token");
 
-const response = await fetch(
-  "http://127.0.0.1:5000/api/checkins/employee",
-  {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  }
-);
+        const response = await fetch(
+          `${API_URL}/api/checkins/employee`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
 
-      if (!response.ok) {
-        throw new Error("Unable to fetch check-ins.");
-      }
+        if (!response.ok) {
+          throw new Error("Unable to fetch check-ins.");
+        }
 
-      const data = await response.json();
+        const data = await response.json();
 
-      const employeeCheckIns = data.checkIns.filter(
-        (item) =>
-          String(item.employeeId) === String(currentEmployee?.id)
-      );
-
-      const todayCheckIn = employeeCheckIns
-        .filter(
+        const employeeCheckIns = data.checkIns.filter(
           (item) =>
-            new Date(item.date).toDateString() ===
-            new Date().toDateString()
-        )
-        .sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+            String(item.employeeId) === String(currentEmployee?.id)
+        );
 
-      setDashboardData({
-        submitted: !!todayCheckIn,
-        workHours: todayCheckIn
-          ? 8 + Number(todayCheckIn.formData.overtime || 0)
-          : 8,
-        streak: calculateStreak(employeeCheckIns),
-        wellbeing: todayCheckIn
-          ? todayCheckIn.score < 40
-            ? "Good"
-            : todayCheckIn.score < 70
-            ? "Needs Attention"
-            : "At Risk"
-          : "Good",
-        score: todayCheckIn?.score ?? null,
-        riskLevel: todayCheckIn?.riskLevel ?? null,
-        topFactors: todayCheckIn?.topFactors ?? [],
-        individualRisks: todayCheckIn?.individualRisks ?? {},
-      });
-    } catch (error) {
-      console.error("Error loading employee check-ins:", error);
+        const todayCheckIn = employeeCheckIns
+          .filter(
+            (item) =>
+              new Date(item.date).toDateString() ===
+              new Date().toDateString()
+          )
+          .sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+
+        setDashboardData({
+          submitted: !!todayCheckIn,
+          workHours: todayCheckIn
+            ? 8 + Number(todayCheckIn.formData.overtime || 0)
+            : 8,
+          streak: calculateStreak(employeeCheckIns),
+          wellbeing: todayCheckIn
+            ? todayCheckIn.score < 40
+              ? "Good"
+              : todayCheckIn.score < 70
+              ? "Needs Attention"
+              : "At Risk"
+            : "Good",
+          score: todayCheckIn?.score ?? null,
+          riskLevel: todayCheckIn?.riskLevel ?? null,
+          topFactors: todayCheckIn?.topFactors ?? [],
+          individualRisks: todayCheckIn?.individualRisks ?? {},
+        });
+      } catch (error) {
+        console.error("Error loading employee check-ins:", error);
+      }
+    };
+
+    if (currentEmployee?.id) {
+      fetchEmployeeCheckIns();
     }
-  };
+  }, [currentEmployee?.id]);
 
-  if (currentEmployee?.id) {
-    fetchEmployeeCheckIns();
-  }
-}, [currentEmployee?.id]);
   // Listen for newly created notifications
   useEffect(() => {
     const updateNotifications = () => {
@@ -218,7 +220,6 @@ const response = await fetch(
 
   return (
     <div className="min-h-screen bg-[#0b1120] text-white">
-
       {/* Header */}
       <header className="flex items-center justify-between px-6 py-5 border-b border-white/10">
         <div>
@@ -232,7 +233,6 @@ const response = await fetch(
         </div>
 
         <div className="flex items-center gap-4">
-
           {/* Notifications */}
           <div className="relative">
             <button
@@ -250,11 +250,8 @@ const response = await fetch(
 
             {showNotifications && (
               <div className="absolute right-0 top-12 z-40 w-[320px] sm:w-[380px] rounded-xl border border-white/10 bg-[#111c30] shadow-xl">
-
                 <div className="flex items-center justify-between p-4 border-b border-white/10">
-                  <h2 className="font-semibold">
-                    Notifications
-                  </h2>
+                  <h2 className="font-semibold">Notifications</h2>
 
                   <button
                     onClick={markAllAsRead}
@@ -265,7 +262,6 @@ const response = await fetch(
                 </div>
 
                 <div className="max-h-[350px] overflow-y-auto">
-
                   {notifications.length > 0 ? (
                     notifications.map((item) => (
                       <button
@@ -276,7 +272,6 @@ const response = await fetch(
                         }`}
                       >
                         <div className="flex items-start gap-3">
-
                           <span className="text-lg">
                             {item.type === "success" ? "✓" : "●"}
                           </span>
@@ -298,7 +293,6 @@ const response = await fetch(
                           {!item.read && (
                             <span className="h-2 w-2 rounded-full bg-cyan-400 mt-1" />
                           )}
-
                         </div>
                       </button>
                     ))
@@ -310,7 +304,6 @@ const response = await fetch(
                       </p>
                     </div>
                   )}
-
                 </div>
 
                 <button
@@ -319,7 +312,6 @@ const response = await fetch(
                 >
                   Close
                 </button>
-
               </div>
             )}
           </div>
@@ -343,7 +335,6 @@ const response = await fetch(
               </p>
             </div>
           </button>
-
         </div>
       </header>
 
@@ -351,11 +342,8 @@ const response = await fetch(
       {showProfile && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
           <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#111c30] p-6 shadow-xl">
-
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-semibold">
-                Employee Profile
-              </h2>
+              <h2 className="text-xl font-semibold">Employee Profile</h2>
 
               <button
                 onClick={() => setShowProfile(false)}
@@ -403,33 +391,30 @@ const response = await fetch(
               ))}
             </div>
 
-           <div className="mt-6 space-y-3">
-  <button
-    onClick={() => setShowProfile(false)}
-    className="w-full rounded-xl bg-cyan-600 hover:bg-cyan-700 py-3 font-medium transition"
-  >
-    Close
-  </button>
+            <div className="mt-6 space-y-3">
+              <button
+                onClick={() => setShowProfile(false)}
+                className="w-full rounded-xl bg-cyan-600 hover:bg-cyan-700 py-3 font-medium transition"
+              >
+                Close
+              </button>
 
-  <button
-    onClick={handleLogout}
-    className="w-full rounded-xl bg-red-600 hover:bg-red-700 py-3 font-medium transition"
-  >
-    Logout
-  </button>
-</div>
-
+              <button
+                onClick={handleLogout}
+                className="w-full rounded-xl bg-red-600 hover:bg-red-700 py-3 font-medium transition"
+              >
+                Logout
+              </button>
+            </div>
           </div>
         </div>
       )}
 
       {/* Main */}
       <main className="p-4 md:p-6">
-
         <Cards dashboardData={dashboardData} />
 
         <div className="grid grid-cols-1 xl:grid-cols-5 gap-4 mt-6">
-
           <div className="xl:col-span-3">
             <DailyForm
               dashboardData={dashboardData}
@@ -438,9 +423,8 @@ const response = await fetch(
           </div>
 
           <div id="employee-ai" className="xl:col-span-2 scroll-mt-6">
-  <Chatbot />
-</div>
-
+            <Chatbot />
+          </div>
         </div>
 
         <div className="mt-6">
@@ -448,7 +432,6 @@ const response = await fetch(
         </div>
 
         <Footer />
-
       </main>
     </div>
   );

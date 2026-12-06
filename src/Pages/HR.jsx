@@ -1,3 +1,4 @@
+import API_URL from "../../backend/config/api";
 import Chart from "../Components/HR/Chart";
 import PieChart from "../Components/HR/PieChart";
 import RiskAlert from "../Components/HR/RiskAlert";
@@ -65,7 +66,7 @@ const handleProfileUpdate = async () => {
     const token = sessionStorage.getItem("token");
 
     const response = await fetch(
-      "http://127.0.0.1:5000/api/hr/profile",
+      `${API_URL}/api/hr/profile`,
       {
         method: "PUT",
         headers: {
@@ -105,7 +106,7 @@ const fetchNotifications = async () => {
     const token = sessionStorage.getItem("token");
 
     const response = await fetch(
-      "http://127.0.0.1:5000/api/hr/notifications",
+      `${API_URL}/api/hr/notifications`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -138,7 +139,7 @@ useEffect(() => {
     try {
       const token = sessionStorage.getItem("token");
 
-      const response = await fetch("http://127.0.0.1:5000/api/checkins", {
+      const response = await fetch(`${API_URL}/api/checkins`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -153,7 +154,7 @@ useEffect(() => {
       setCheckIns(data.checkIns);
 
       const employeeResponse = await fetch(
-        "http://127.0.0.1:5000/api/employees",
+        `${API_URL}/api/employees`,
         {
           headers: {
             Authorization: `Bearer ${token}`,

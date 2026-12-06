@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, Input, Select, message } from "antd";
-
+import API_URL from "../../backend/config/api";
 const RegisterEmployee = () => {
   const navigate = useNavigate();
   const [messageApi, contextHolder] = message.useMessage();
@@ -63,8 +63,7 @@ const RegisterEmployee = () => {
       const token = sessionStorage.getItem("token");
 
       const response = await fetch(
-        "http://127.0.0.1:5000/api/employees/register",
-        {
+`${API_URL}/api/employees/register`,        {
           method: "POST",
           headers: {
             "Content-Type": "application/json",

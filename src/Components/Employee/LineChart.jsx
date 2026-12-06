@@ -8,6 +8,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import API_URL from "../../../backend/config/api";
 
 const LineChart = () => {
   const currentEmployee = JSON.parse(
@@ -23,7 +24,7 @@ const LineChart = () => {
         const token = sessionStorage.getItem("token");
 
         const response = await fetch(
-          "http://127.0.0.1:5000/api/checkins/employee",
+          `${API_URL}/api/checkins/employee`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -84,7 +85,6 @@ const LineChart = () => {
 
   return (
     <div className="rounded-2xl bg-white/10 border border-white/10 p-5 md:p-6">
-
       <div className="mb-5">
         <h2 className="text-lg font-semibold text-white">
           Well-being Trend
@@ -96,7 +96,6 @@ const LineChart = () => {
       </div>
 
       <div className="w-full h-[280px] min-w-0">
-
         {loading ? (
           <div className="h-full flex items-center justify-center text-gray-400 text-sm">
             Loading chart...
@@ -156,11 +155,9 @@ const LineChart = () => {
             No check-in history available yet.
           </div>
         )}
-
       </div>
 
       <div className="flex justify-between items-center mt-4 pt-4 border-t border-white/10">
-
         <div>
           <p className="text-xs text-gray-500">
             Current trend
@@ -180,9 +177,7 @@ const LineChart = () => {
             {data.length > 0 ? `${lastScore} / 100` : "N/A"}
           </p>
         </div>
-
       </div>
-
     </div>
   );
 };
