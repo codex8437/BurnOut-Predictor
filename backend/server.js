@@ -13,8 +13,13 @@ const connectDB = require("./config/db");
 
 const app = express();
 
-app.use(cors());
-app.use(express.json());
+app.use(
+  cors({
+    origin: "https://burn-out-predictor.vercel.app",
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);app.use(express.json());
 
 app.use(async (req, res, next) => {
   try {
