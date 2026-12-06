@@ -1,12 +1,13 @@
 require("dotenv").config();
+
+const express = require("express");
+const cors = require("cors");
+
 const employeeAIRoutes = require("./routes/employeeAIRoutes");
 const hrRoutes = require("./routes/hrRoutes");
 const checkInRoutes = require("./routes/checkInRoutes");
 const employeeRoutes = require("./routes/employeeRoutes");
 const companyRoutes = require("./routes/companyRoutes");
-const express = require("express");
-const cors = require("cors");
-
 
 const connectDB = require("./config/db");
 
@@ -14,6 +15,16 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.use("/api/employees", employeeRoutes);
 app.use("/api/checkins", checkInRoutes);
 app.use("/api/hr", hrRoutes);
@@ -24,19 +35,17 @@ app.get("/", (req, res) => {
   res.send("Burnout Predictor Backend is Running!");
 });
 
-const PORT = process.env.PORT || 5000;
+app.use((error, req, res, next) => {
+  console.error(error.message);
+  res.status(500).json({ message: "Internal Server Error" });
+});
 
-const startServer = async () => {
-  try {
-    await connectDB();
+if (require.main === module) {
+  const PORT = process.env.PORT || 5000;
 
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
-  } catch (error) {
-    console.error("Failed to start server:", error.message);
-    process.exit(1);
-  }
-};
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
 
-startServer();
+module.exports = app;
