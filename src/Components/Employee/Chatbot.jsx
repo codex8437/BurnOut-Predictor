@@ -1,5 +1,12 @@
 import { useState } from "react";
 import API_URL from "../../../backend/config/api";
+import {
+  ExpandOutlined,
+  CloseOutlined,
+  FullscreenOutlined,
+  FullscreenExitOutlined,
+} from "@ant-design/icons";
+
 const Chatbot = () => {
   const [messages, setMessages] = useState([
     {
@@ -10,6 +17,8 @@ const Chatbot = () => {
 
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
 
   const handleSend = async (messageText = input) => {
     if (!messageText.trim() || isLoading) return;
@@ -27,7 +36,7 @@ const Chatbot = () => {
       const token = sessionStorage.getItem("token");
 
       const response = await fetch(
-       `${API_URL}/api/employee-ai/chat`,
+        `${API_URL}/api/employee-ai/chat`,
         {
           method: "POST",
           headers: {
@@ -73,8 +82,8 @@ const Chatbot = () => {
     }
   };
 
-  return (
-<div className="h-[600px] min-h-[500px] rounded-2xl bg-white/10 border border-white/10 flex flex-col overflow-hidden">
+  const renderChatbox = (large = false) => (
+    <div className="h-full min-h-0 flex flex-col overflow-hidden">
       <div className="p-5 border-b border-white/10">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-full bg-cyan-400/10 flex items-center justify-center">
@@ -93,8 +102,8 @@ const Chatbot = () => {
         </div>
       </div>
 
-<div className="flex-1 min-h-0 p-4 overflow-y-auto space-y-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {messages.map((message, index) => (
+      <div className="flex-1 min-h-0 p-4 overflow-y-auto space-y-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {messages.map((message, index) => (
           <div
             key={index}
             className={`flex ${
@@ -113,26 +122,30 @@ const Chatbot = () => {
           </div>
         ))}
 
-       {isLoading && (
-  <div className="flex justify-start">
-    <div className="bg-white/10 rounded-2xl rounded-bl-md px-4 py-3 flex items-center gap-2">
-      <span className="text-sm text-gray-300">
-        AI is thinking
-      </span>
+        {isLoading && (
+          <div className="flex justify-start">
+            <div className="bg-white/10 rounded-2xl rounded-bl-md px-4 py-3 flex items-center gap-2">
+              <span className="text-sm text-gray-300">
+                AI is thinking
+              </span>
 
-      <div className="flex gap-1">
-        <span className="h-1.5 w-1.5 bg-cyan-400 rounded-full animate-bounce"></span>
-        <span className="h-1.5 w-1.5 bg-cyan-400 rounded-full animate-bounce [animation-delay:150ms]"></span>
-        <span className="h-1.5 w-1.5 bg-cyan-400 rounded-full animate-bounce [animation-delay:300ms]"></span>
-      </div>
-    </div>
-  </div>
-)}
+              <div className="flex gap-1">
+                <span className="h-1.5 w-1.5 bg-cyan-400 rounded-full animate-bounce"></span>
+                <span className="h-1.5 w-1.5 bg-cyan-400 rounded-full animate-bounce [animation-delay:150ms]"></span>
+                <span className="h-1.5 w-1.5 bg-cyan-400 rounded-full animate-bounce [animation-delay:300ms]"></span>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="px-4 pb-3 flex gap-2 overflow-x-auto">
         <button
-          onClick={() => handleSend("Please explain my latest check-in, including my risk score, contributing parameters, and practical suggestions to improve them.")}
+          onClick={() =>
+            handleSend(
+              "Please explain my latest check-in, including my risk score, contributing parameters, and practical suggestions to improve them."
+            )
+          }
           disabled={isLoading}
           className="whitespace-nowrap rounded-full bg-white/10 border border-white/10 px-3 py-1.5 text-xs text-gray-300 hover:bg-white/15 disabled:opacity-50"
         >
@@ -175,6 +188,79 @@ const Chatbot = () => {
         </div>
       </div>
     </div>
+  );
+
+  return (
+    <>
+      <div className="h-[600px] min-h-[500px] rounded-2xl bg-white/10 border border-white/10 flex flex-col overflow-hidden">
+        <div className="px-5 pt-4 flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-white">
+            Well-being Assistant
+          </h2>
+
+          <button
+            onClick={() => setExpanded(true)}
+            className="text-gray-400 hover:text-cyan-400 text-lg"
+            title="Expand chat"
+          >
+            <ExpandOutlined />
+          </button>
+        </div>
+
+        {renderChatbox()}
+      </div>
+
+      {expanded && (
+        <div
+          className={`fixed inset-0 z-[1000] bg-black/80 flex items-center justify-center ${
+            fullscreen ? "p-0" : "p-4"
+          }`}
+        >
+          <div
+            className={`relative bg-[#111c30] border border-white/10 shadow-2xl flex flex-col ${
+              fullscreen
+                ? "fixed inset-0 w-screen h-screen rounded-none p-4"
+                : "w-full max-w-6xl h-[85vh] rounded-2xl p-4"
+            }`}
+          >
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-lg font-semibold text-white">
+                Well-being Assistant
+              </h2>
+
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={() => setFullscreen(!fullscreen)}
+                  className="text-gray-400 hover:text-cyan-400 text-xl"
+                  title={fullscreen ? "Exit fullscreen" : "Fullscreen"}
+                >
+                  {fullscreen ? (
+                    <FullscreenExitOutlined />
+                  ) : (
+                    <FullscreenOutlined />
+                  )}
+                </button>
+
+                <button
+                  onClick={() => {
+                    setExpanded(false);
+                    setFullscreen(false);
+                  }}
+                  className="text-gray-400 hover:text-white text-xl"
+                  title="Close"
+                >
+                  <CloseOutlined />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 min-h-0 rounded-xl overflow-hidden">
+              {renderChatbox(true)}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 

@@ -14,7 +14,11 @@ const colors = {
   "Low Risk": "#22c55e",
 };
 
-const RiskDistribution = ({ checkIns = [] }) => {
+const RiskDistribution = ({
+  checkIns = [],
+  sidebarOpen = false,
+  onCloseSidebar,
+}) => {
   const riskDistribution = [
     {
       name: "High Risk",
@@ -39,49 +43,60 @@ const RiskDistribution = ({ checkIns = [] }) => {
         Risk Distribution
       </h2>
 
-      <div className="flex items-center w-full h-[150px]">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart
-            data={riskDistribution}
-            layout="vertical"
-            margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
+      {sidebarOpen ? (
+        <div className="min-h-[150px] flex items-center justify-center">
+          <button
+            onClick={onCloseSidebar}
+            className="px-4 py-3 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-medium transition"
           >
-            <XAxis type="number" allowDecimals={false} stroke="#9ca3af" />
+            Close Sidebar to See Content
+          </button>
+        </div>
+      ) : (
+        <div className="flex items-center w-full h-[150px]">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={riskDistribution}
+              layout="vertical"
+              margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
+            >
+              <XAxis type="number" allowDecimals={false} stroke="#9ca3af" />
 
-            <YAxis
-              type="category"
-              dataKey="name"
-              width={80}
-              tick={({ x, y, payload }) => {
-                const item = riskDistribution.find(
-                  (item) => item.name === payload.value
-                );
+              <YAxis
+                type="category"
+                dataKey="name"
+                width={80}
+                tick={({ x, y, payload }) => {
+                  const item = riskDistribution.find(
+                    (item) => item.name === payload.value
+                  );
 
-                return (
-                  <text
-                    x={x}
-                    y={y}
-                    textAnchor="end"
-                    dominantBaseline="middle"
-                    fill={item?.color}
-                    fontSize={12}
-                  >
-                    {payload.value}
-                  </text>
-                );
-              }}
-            />
+                  return (
+                    <text
+                      x={x}
+                      y={y}
+                      textAnchor="end"
+                      dominantBaseline="middle"
+                      fill={item?.color}
+                      fontSize={12}
+                    >
+                      {payload.value}
+                    </text>
+                  );
+                }}
+              />
 
-            <Tooltip />
+              <Tooltip />
 
-            <Bar dataKey="value" radius={[0, 6, 6, 0]}>
-              {riskDistribution.map((entry) => (
-                <Cell key={entry.name} fill={entry.color} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
+              <Bar dataKey="value" radius={[0, 6, 6, 0]}>
+                {riskDistribution.map((entry) => (
+                  <Cell key={entry.name} fill={entry.color} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
     </div>
   );
 };
